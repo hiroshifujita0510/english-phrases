@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="今日の表現">
+<title>今日の英語表現</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface2: #f0f0f5;
+  --border: #d8d8e0;
+  --border-light: #e8e8f0;
+  --text: #1a1a2e;
+  --text2: #6b6b80;
+  --text3: #aaaabc;
+  --accent: #3468ff;
+  --accent-light: #dce8ff;
+  --accent-dark: #1e4fd8;
+  --danger: #e85555;
+  --danger-light: #ffeaea;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+}
+
+body {
+  padding: env(safe-area-inset-top, 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 20px) 12px;
+}
+
+/* ─── HEADER ─── */
+.header {
+  padding: 16px 4px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; }
+.header .flag { font-size: 20px; }
+.header .sub {
+  font-size: 12px; color: var(--text2); margin-left: auto;
+  background: var(--surface); padding: 3px 10px;
+  border-radius: 20px; border: 1px solid var(--border-light);
+}
+
+/* ─── VIEWS ─── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ─── TODAY VIEW ─── */
+.today-empty {
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  padding: 48px 24px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.today-empty .icon { font-size: 40px; margin-bottom: 12px; }
+.today-empty p { color: var(--text2); font-size: 14px; line-height: 1.6; }
+
+.phrase-card {
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  padding: 20px 18px 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  position: relative;
+}
+.phrase-card .phrase-word {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.3px;
+  margin-bottom: 8px;
+  padding-right: 32px;
+}
+.phrase-card .phrase-example {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.6;
+  font-style: italic;
+}
+.phrase-card .phrase-date {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 10px;
+}
+.phrase-card .delete-btn {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface2);
+  color: var(--text3);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.phrase-card .delete-btn:active { background: var(--danger-light); color: var(--danger); }
+
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin: 20px 4px 8px;
+}
+
+/* past phrases */
+.past-card {
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.past-card .past-word {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 90px;
+}
+.past-card .past-example {
+  font-size: 12px;
+  color: var(--text2);
+  font-style: italic;
+  flex: 1;
+  line-height: 1.5;
+}
+.past-card .past-date {
+  font-size: 10px;
+  color: var(--text3);
+  white-space: nowrap;
+}
+
+/* ─── REGISTER VIEW ─── */
+.form-card {
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  padding: 20px 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.form-input {
+  width: 100%;
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
+  background: var(--surface2);
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  color: var(--text);
+  padding: 11px 12px;
+  font-size: 16px; /* 16px prevents iOS zoom */
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  margin-bottom: 14px;
+  resize: none;
+}
+.form-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+  background: #fff;
+}
+.form-input.example-input {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--text2);
+  min-height: 72px;
+}
+
+.date-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.date-select-row label {
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.date-input {
+  flex: 1;
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
+  background: var(--surface2);
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  color: var(--text);
+  padding: 9px 12px;
+  font-size: 14px;
+  outline: none;
+}
+.date-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: -0.2px;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-primary:active { background: var(--accent-dark); transform: scale(0.98); }
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav-btn {
+  flex: 1;
+  padding: 10px 0 8px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--text3);
+  font-size: 10px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-btn .nav-icon { font-size: 22px; line-height: 1; }
+
+/* toast */
+.toast {
+  position: fixed;
+  bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #1a1a2e;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="flag">🇬🇧</span>
+  <h1>今日の英語表現</h1>
+  <span class="sub" id="today-label"></span>
+</div>
+
+<!-- TODAY VIEW -->
+<div class="view active" id="view-today">
+  <div id="today-phrases"></div>
+  <div id="past-section"></div>
+</div>
+
+<!-- REGISTER VIEW -->
+<div class="view" id="view-register">
+  <div class="form-card">
+    <label class="form-label">表現・単語</label>
+    <input class="form-input" id="input-word" type="text" placeholder="e.g. tackle" autocomplete="off" autocorrect="off" spellcheck="false">
+
+    <label class="form-label">例文</label>
+    <textarea class="form-input example-input" id="input-example" placeholder="e.g. I need to tackle lots of issues."></textarea>
+
+    <div class="date-select-row">
+      <label>登録日</label>
+      <input class="date-input" id="input-date" type="date">
+    </div>
+
+    <button class="btn-primary" onclick="registerPhrase()">登録する</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-today" onclick="showView('today')">
+    <span class="nav-icon">📖</span>
+    今日
+  </button>
+  <button class="nav-btn" id="nav-register" onclick="showView('register')">
+    <span class="nav-icon">✏️</span>
+    登録
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'english_phrases_v1';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+function save(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDateJP(str) {
+  const [y, m, d] = str.split('-');
+  return `${parseInt(m)}月${parseInt(d)}日`;
+}
+
+// Init date input to today
+document.getElementById('input-date').value = todayStr();
+
+// Header date
+const now = new Date();
+document.getElementById('today-label').textContent =
+  `${now.getMonth()+1}月${now.getDate()}日`;
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'today') renderToday();
+  if (name === 'register') {
+    document.getElementById('input-date').value = todayStr();
+    document.getElementById('input-word').focus();
+  }
+}
+
+function renderToday() {
+  const data = load();
+  const today = todayStr();
+  const todayItems = data.filter(p => p.date === today);
+  const pastItems = data.filter(p => p.date !== today).reverse();
+
+  // Today section
+  const todayDiv = document.getElementById('today-phrases');
+  if (todayItems.length === 0) {
+    todayDiv.innerHTML = `
+      <div class="today-empty">
+        <div class="icon">📝</div>
+        <p>今日の表現がまだ登録されていません。<br>「登録」から追加してください。</p>
+      </div>`;
+  } else {
+    todayDiv.innerHTML = todayItems.map((p, i) => `
+      <div class="phrase-card">
+        <div class="phrase-word">${escHtml(p.word)}</div>
+        ${p.example ? `<div class="phrase-example">${escHtml(p.example)}</div>` : ''}
+        <div class="phrase-date">${formatDateJP(p.date)}</div>
+        <button class="delete-btn" onclick="deletePhrase('${p.id}')">✕</button>
+      </div>`).join('');
+  }
+
+  // Past section
+  const pastDiv = document.getElementById('past-section');
+  if (pastItems.length === 0) {
+    pastDiv.innerHTML = '';
+    return;
+  }
+  pastDiv.innerHTML = `<div class="section-title">過去の表現</div>` +
+    pastItems.map(p => `
+      <div class="past-card">
+        <div class="past-word">${escHtml(p.word)}</div>
+        <div class="past-example">${escHtml(p.example || '')}</div>
+        <div class="past-date">${formatDateJP(p.date)}</div>
+      </div>`).join('');
+}
+
+function registerPhrase() {
+  const word = document.getElementById('input-word').value.trim();
+  const example = document.getElementById('input-example').value.trim();
+  const date = document.getElementById('input-date').value;
+
+  if (!word) {
+    document.getElementById('input-word').focus();
+    showToast('表現を入力してください');
+    return;
+  }
+
+  const data = load();
+  data.push({ id: Date.now().toString(), word, example, date: date || todayStr() });
+  save(data);
+
+  document.getElementById('input-word').value = '';
+  document.getElementById('input-example').value = '';
+  document.getElementById('input-date').value = todayStr();
+
+  showToast('登録しました ✓');
+  setTimeout(() => showView('today'), 800);
+}
+
+function deletePhrase(id) {
+  if (!confirm('この表現を削除しますか？')) return;
+  const data = load().filter(p => p.id !== id);
+  save(data);
+  renderToday();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+renderToday();
+</script>
+</body>
+</html>
